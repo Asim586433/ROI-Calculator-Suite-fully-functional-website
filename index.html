@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROI Calculator Suite · fully functional website</title>
+    <!-- embedded CSS – clean, modern, multi-page friendly -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f2f6fb;
+            color: #11223b;
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* navigation / header */
+        .site-header {
+            background: #ffffffdd;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 20px -10px rgba(0,30,50,0.15);
+            padding: 0.8rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid rgba(60, 100, 140, 0.15);
+        }
+
+        .nav-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo a {
+            font-weight: 700;
+            font-size: 1.6rem;
+            letter-spacing: -0.02em;
+            color: #0f3f2e;
+            text-decoration: none;
+            background: #e3f1e9;
+            padding: 0.2rem 1rem;
+            border-radius: 60px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            color: #1d4a6b;
+            transition: 0.2s;
+            background: transparent;
+        }
+
+        .nav-links a:hover {
+            background: #daeaf8;
+        }
+
+        .nav-links .active-page {
+            background: #1e5a3c;
+            color: white;
+        }
+
+        /* main content area – each page fills space */
+        .page-content {
+            flex: 1;
+            max-width: 1300px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* footer with dummy links */
+        .site-footer {
+            background: #dce8f2;
+            padding: 1.5rem 2rem;
+            margin-top: 2rem;
+            border-radius: 40px 40px 0 0;
+            text-align: center;
+            color: #1e4562;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .footer-links a {
+            color: #0a2a44;
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 1px dotted;
+        }
+
+        /* cards, buttons, etc */
+        .card {
+            background: white;
+            border-radius: 36px;
+            padding: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0,30,50,0.2);
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 650;
+            letter-spacing: -0.02em;
+            color: #103450;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            border-left: 7px solid #2b7a4b;
+            padding-left: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .btn {
+            background: #1e5a3c;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.9rem 2rem;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 8px 16px -8px #0d3d2a;
+            transition: 0.15s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #1e5a3c;
+            color: #1e5a3c;
+            box-shadow: none;
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-box {
+            background: #f0f8ff;
+            border-radius: 28px;
+            padding: 1.8rem;
+        }
+
+        /* dummy testimonials / placeholder */
+        .testimonial {
+            background: #ffffffc7;
+            border-radius: 24px;
+            padding: 1.5rem;
+            font-style: italic;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+
+        hr {
+            border: 1px solid #c9dae9;
+            margin: 2rem 0;
+        }
+
+        /* ------------------ ROI calculator specific (same as before, tuned) ------------------ */
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            background: #f9fcff;
+            padding: 1.8rem;
+            border-radius: 24px;
+            margin-bottom: 2.5rem;
+        }
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .input-field label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            color: #1f4a6e;
+        }
+        .input-field input {
+            background: white;
+            border: 1.5px solid #dde7f0;
+            border-radius: 18px;
+            padding: 0.8rem 1.2rem;
+            font-size: 1.1rem;
+        }
+        .key-metrics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 2.8rem;
+        }
+        .metric-card {
+            flex: 1 1 180px;
+            background: #f2f7fc;
+            padding: 1.6rem 1.2rem;
+            border-radius: 28px;
+            text-align: center;
+        }
+        .metric-label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #39739d;
+        }
+        .metric-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0a2942;
+        }
+        .break-even-badge {
+            background: #1d543c;
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 60px;
+            font-size: 1.3rem;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            background: #f9fcff;
+            border-radius: 22px;
+            padding: 0.2rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+        th {
+            background: #e7f0f9;
+            color: #113355;
+            padding: 1rem 0.8rem;
+        }
+        td {
+            padding: 1rem 0.8rem;
+            text-align: center;
+            border-bottom: 1px solid #d9e4ee;
+        }
+        .profit-positive { color: #1e7b4c; background: #e6f6ed; font-weight: 700; }
+        .profit-negative { color: #b13e3e; background: #ffe9e9; font-weight: 700; }
+        .email-section {
+            margin-top: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1.2rem;
+            background: #eef4fa;
+            padding: 1.2rem 2rem;
+            border-radius: 60px;
+        }
+        .footnote { font-size:0.85rem; color:#4b6379; }
+    </style>
+</head>
+<body>
+    <!-- header with navigation – multiple dummy pages -->
+    <header class="site-header">
+        <div class="nav-container">
+            <div class="logo"><a href="#">📊 ROI suite</a></div>
+            <div class="nav-links">
+                <a href="#" class="active-page" data-page="home">Home</a>
+                <a href="#" data-page="calculator">ROI calculator</a>
+                <a href="#" data-page="breakdown">Methodology</a>
+                <a href="#" data-page="cases">Case studies</a>
+                <a href="#" data-page="contact">Contact</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- main dynamic container: page injected via JS -->
+    <main class="page-content" id="page-content-area">
+        <!-- home page (default) will be injected by script -->
+    </main>
+
+    <!-- footer with dummy links – fully clickable but dummy actions -->
+    <footer class="site-footer">
+        <div class="footer-links">
+            <a href="#" id="footerPrivacy">Privacy (dummy)</a>
+            <a href="#" id="footerTerms">Terms (dummy)</a>
+            <a href="#" id="footerSupport">Support (dummy)</a>
+            <a href="#" id="footerDummy">📧 dummy@roi.local</a>
+        </div>
+        <div>© 2025 · dynamic ROI website · all clicks functional with dummy data</div>
+    </footer>
+
+    <!-- JavaScript: multi-page router + ROI calculator + dummy interactions -->
+    <script>
+        (function() {
+            // ---------- PAGE ROUTER ----------
+            const contentArea = document.getElementById('page-content-area');
+            const navLinks = document.querySelectorAll('.nav-links a');
+            
+            // Helper to set active class
+            function setActive(pageId) {
+                navLinks.forEach(link => {
+                    const linkPage = link.getAttribute('data-page');
+                    if (linkPage === pageId) {
+                        link.classList.add('active-page');
+                    } else {
+                        link.classList.remove('active-page');
+                    }
+                });
+            }
+
+            // ---------- PAGE TEMPLATES (fully functional, with dummy data) ----------
+
+            // ----- HOME page (landing with dummy data and CTA) -----
+            function renderHome() {
+                setActive('home');
+                contentArea.innerHTML = `
+                    <div class="card" style="background: linear-gradient(135deg, #f0f9f0, #e1effa);">
+                        <h1 style="font-size: 3rem; margin-bottom:0.2rem;">Smart ROI Calculator</h1>
+                        <p style="font-size:1.3rem; max-width:700px;">Spreadsheet‑style logic · instant updates · multi‑page demo</p>
+                        <div style="margin: 2rem 0;">
+                            <a href="#" class="btn" id="homeCtaCalculator">🔥 Launch calculator</a>
+                            <a href="#" class="btn btn-outline" style="margin-left:1rem;" id="homeCtaMethod">See methodology</a>
+                        </div>
+                    </div>
+
+                    <h2>📈 Why use this tool?</h2>
+                    <div class="grid-2col">
+                        <div class="feature-box">⚡ Real‑time spreadsheet logic — break‑even month, projection table with colour coding.</div>
+                        <div class="feature-box">🧩 Fully embedded: WordPress ready, clean HTML/CSS/JS, no frameworks.</div>
+                        <div class="feature-box">📊 Dummy data pre‑filled: hourly rate $50, 20h saved, etc. All inputs work.</div>
+                        <div class="feature-box">📧 Optional email field (UI demo) with dummy send.</div>
+                    </div>
+
+                    <hr>
+
+                    <h2>Dummy case studies</h2>
+                    <div class="grid-2col">
+                        <div class="testimonial">“Using this calculator we estimated break‑even at 4 months — exactly right.” – <strong>AlphaCorp (demo)</strong></div>
+                        <div class="testimonial">“Hourly rate $75, saved 35h/mo → 6 months break‑even. Spot on.” – <strong>BetaSys (demo)</strong></div>
+                    </div>
+
+                    <hr>
+                    <div style="text-align:center; padding:2rem;">
+                        <span class="btn" id="homeDemoBtn" style="background:#103450;">🎯 Click me — dummy alert</span>
+                    </div>
+                `;
+
+                // attach home button events
+                document.getElementById('homeCtaCalculator')?.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    renderCalculator();
+                });
+                document.getElementById('homeCtaMethod')?.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    renderMethodology();
+                });
+                document.getElementById('homeDemoBtn')?.addEventListener('click', () => alert('✨ Dummy interaction: all pages work with placeholder data.'));
+            }
+
+            // ----- METHODOLOGY page (dummy) -----
+            function renderMethodology() {
+                setActive('breakdown');
+                contentArea.innerHTML = `
+                    <div class="card">
+                        <h1>📐 Methodology & assumptions</h1>
+                        <p style="font-size:1.2rem;">All calculations replicate spreadsheet logic. Monthly compounding is linear for clarity.</p>
+                        <ul style="margin: 2rem 0 1rem 2rem; line-height:2;">
+                            <li><strong>Monthly savings</strong> = Hourly rate × hours saved per month</li>
+                            <li><strong>Annual labor savings</strong> = Monthly savings × 12</li>
+                            <li><strong>Total cost</strong> = Automation cost + (monthly maintenance × month)</li>
+                            <li><strong>Total savings</strong> = Monthly savings × month</li>
+                            <li><strong>Break‑even month</strong> = first month where total savings > total cost, rounded up.</li>
+                        </ul>
+                        <p class="footnote">Dummy example: $50/h, 20h, $3000 + $200/mo → break‑even month 4 (as shown in calculator).</p>
+                        <div style="margin-top:2rem;">
+                            <a href="#" class="btn" id="methodToCalc">← try calculator</a>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('methodToCalc')?.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    renderCalculator();
+                });
+            }
+
+            // ----- CASE STUDIES (dummy) -----
+            function renderCaseStudies() {
+                setActive('cases');
+                contentArea.innerHTML = `
+                    <h1>📂 Dummy case studies</h1>
+                    <div class="grid-2col">
+                        <div class="card">
+                            <h3>🤖 Manufacturing inc.</h3>
+                            <p>Hourly $65 · saved 28h/mo · automation $4200 · monthly $180</p>
+                            <p><strong>Break‑even 5 months</strong> — projection positive by month 6.</p>
+                        </div>
+                        <div class="card">
+                            <h3>🏢 Office admin</h3>
+                            <p>Hourly $40 · saved 15h/mo · automation $1500 · monthly $90</p>
+                            <p><strong>Break‑even 3 months</strong> — dummy data success.</p>
+                        </div>
+                        <div class="card">
+                            <h3>☁️ SaaS startup</h3>
+                            <p>Hourly $90 · saved 40h/mo · automation $6000 · monthly $400</p>
+                            <p><strong>Break‑even 4 months</strong> — positive cashflow after.</p>
+                        </div>
+                    </div>
+                    <div style="margin-top:2rem;">
+                        <a href="#" class="btn" id="casesToCalc">Check with your numbers →</a>
+                    </div>
+                `;
+                document.getElementById('casesToCalc')?.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    renderCalculator();
+                });
+            }
+
+            // ----- CONTACT page (dummy with functional "send" alert) -----
+            function renderContact() {
+                setActive('contact');
+                contentArea.innerHTML = `
+                    <div class="card" style="max-width:600px; margin:0 auto;">
+                        <h2>📬 Dummy contact</h2>
+                        <p>This is a placeholder form. All fields work with dummy alerts.</p>
+                        <div style="margin: 2rem 0;">
+                            <div class="input-field">
+                                <label>Name</label>
+                                <input type="text" id="dummyName" placeholder="Jane Doe" value="Demo user">
+                            </div>
+                            <div class="input-field">
+                                <label>Email</label>
+                                <input type="email" id="dummyEmail" placeholder="test@example.com" value="demo@roi.local">
+                            </div>
+                            <div class="input-field">
+                                <label>Message</label>
+                                <textarea rows="3" id="dummyMsg" placeholder="Hello">I'd like a demo.</textarea>
+                            </div>
+                            <button class="btn" id="dummySendBtn" style="margin-top:1rem;">Send dummy message</button>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('dummySendBtn')?.addEventListener('click', () => {
+                    const name = document.getElementById('dummyName')?.value || 'unknown';
+                    alert(`📨 Dummy: message from ${name} would be sent (demo purpose).`);
+                });
+            }
+
+            // ----- ROI CALCULATOR page (complete dynamic version, identical to previous but integrated) -----
+            function renderCalculator() {
+                setActive('calculator');
+                // build full calculator HTML (identical to first answer but with consistent container)
+                contentArea.innerHTML = `
+                    <div class="roi-card" style="background:white; border-radius:36px; padding:2rem;">
+                        <h2 style="margin-top:0;">📈 ROI · spreadsheet calculator</h2>
+                        <div class="input-grid">
+                            <div class="input-field"><label>💰 Hourly rate ($)</label><input type="number" id="hourlyRate" value="50" step="0.1" min="0"></div>
+                            <div class="input-field"><label>⏱️ Hours saved / month</label><input type="number" id="hoursSaved" value="20" step="0.1" min="0"></div>
+                            <div class="input-field"><label>🤖 Automation cost ($)</label><input type="number" id="autoCost" value="3000" step="1" min="0"></div>
+                            <div class="input-field"><label>🔧 Monthly maint. ($)</label><input type="number" id="monthlyMaint" value="200" step="1" min="0"></div>
+                        </div>
+
+                        <div class="key-metrics">
+                            <div class="metric-card"><div class="metric-label">Monthly savings</div><div class="metric-value" id="monthlySavingsDisplay">$1,000</div></div>
+                            <div class="metric-card"><div class="metric-label">Annual labor savings</div><div class="metric-value" id="annualSavingsDisplay">$12,000</div></div>
+                            <div class="metric-card"><div class="metric-label">Break‑even month</div><div class="metric-value" id="breakEvenDisplay"><span class="break-even-badge" id="breakEvenMonth">4</span></div></div>
+                        </div>
+
+                        <h3>📊 projection · cumulative view</h3>
+                        <div class="table-wrapper">
+                            <table id="projectionTable">
+                                <thead><tr><th>Month</th><th>Labor saved</th><th>Maint. cost</th><th>Total cost</th><th>Total savings</th><th>Profit / diff</th></tr></thead>
+                                <tbody id="tableBody"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="email-section">
+                            <label for="emailInput">📧 Email results (optional)</label>
+                            <input type="email" id="emailInput" placeholder="your@email.com" value="">
+                            <button id="mockSendBtn">Send snapshot</button>
+                            <span class="footnote">(demo – no actual email)</span>
+                        </div>
+                        <div style="font-size:0.8rem; margin-top:1rem;">* all values update instantly · profit green = positive</div>
+                    </div>
+                `;
+
+                // ----- attach calculator logic (same as before) -----
+                const hourlyInput = document.getElementById('hourlyRate');
+                const hoursInput = document.getElementById('hoursSaved');
+                const autoCostInput = document.getElementById('autoCost');
+                const maintInput = document.getElementById('monthlyMaint');
+                const monthlySavingsSpan = document.getElementById('monthlySavingsDisplay');
+                const annualSavingsSpan = document.getElementById('annualSavingsDisplay');
+                const breakEvenSpan = document.getElementById('breakEvenMonth');
+                const tableBody = document.getElementById('tableBody');
+                const PROJECT_MONTHS = [6, 9, 12, 15, 18, 24];
+
+                const formatCurrency = (value) => '$' + Math.round(value).toLocaleString();
+
+                function computeAndRender() {
+                    let hourly = parseFloat(hourlyInput.value);
+                    let hoursPerMonth = parseFloat(hoursInput.value);
+                    let autoCost = parseFloat(autoCostInput.value);
+                    let monthlyMaint = parseFloat(maintInput.value);
+
+                    if (isNaN(hourly) || hourly < 0) hourly = 50;
+                    if (isNaN(hoursPerMonth) || hoursPerMonth < 0) hoursPerMonth = 20;
+                    if (isNaN(autoCost) || autoCost < 0) autoCost = 3000;
+                    if (isNaN(monthlyMaint) || monthlyMaint < 0) monthlyMaint = 200;
+
+                    hourlyInput.value = hourly;
+                    hoursInput.value = hoursPerMonth;
+                    autoCostInput.value = autoCost;
+                    maintInput.value = monthlyMaint;
+
+                    const monthlySavings = hourly * hoursPerMonth;
+                    const annualLaborSavings = monthlySavings * 12;
+                    monthlySavingsSpan.textContent = formatCurrency(monthlySavings);
+                    annualSavingsSpan.textContent = formatCurrency(annualLaborSavings);
+
+                    // break‑even
+                    let breakEvenMonth = null;
+                    for (let m = 1; m <= 60; m++) {
+                        if ((monthlySavings * m) > (autoCost + monthlyMaint * m)) {
+                            breakEvenMonth = m;
+                            break;
+                        }
+                    }
+                    breakEvenSpan.textContent = breakEvenMonth ?? '∞';
+
+                    // table rows
+                    let html = '';
+                    PROJECT_MONTHS.forEach(m => {
+                        const labor = monthlySavings * m;
+                        const maintTotal = monthlyMaint * m;
+                        const totalCost = autoCost + maintTotal;
+                        const totalSavings = monthlySavings * m;
+                        const profit = totalSavings - totalCost;
+                        const profitClass = profit >= 0 ? 'profit-positive' : 'profit-negative';
+                        html += `<tr><td>${m}</td><td>${formatCurrency(labor)}</td><td>${formatCurrency(maintTotal)}</td>
+                                <td>${formatCurrency(totalCost)}</td><td>${formatCurrency(totalSavings)}</td>
+                                <td class="${profitClass}">${formatCurrency(profit)}</td></tr>`;
+                    });
+                    tableBody.innerHTML = html;
+                }
+
+                [hourlyInput, hoursInput, autoCostInput, maintInput].forEach(input => {
+                    input.addEventListener('input', computeAndRender);
+                    input.addEventListener('blur', function() {
+                        let val = parseFloat(this.value);
+                        if (isNaN(val) || val < 0) {
+                            if (this.id === 'hourlyRate') this.value = 50;
+                            else if (this.id === 'hoursSaved') this.value = 20;
+                            else if (this.id === 'autoCost') this.value = 3000;
+                            else if (this.id === 'monthlyMaint') this.value = 200;
+                        }
+                        computeAndRender();
+                    });
+                });
+
+                document.getElementById('mockSendBtn')?.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const email = document.getElementById('emailInput')?.value.trim();
+                    alert(email ? `📨 Demo: would send to ${email}` : '📧 Enter email (demo)');
+                });
+
+                computeAndRender();
+            }
+
+            // ----- attach navigation -----
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = link.getAttribute('data-page');
+                    if (page === 'home') renderHome();
+                    else if (page === 'calculator') renderCalculator();
+                    else if (page === 'breakdown') renderMethodology();
+                    else if (page === 'cases') renderCaseStudies();
+                    else if (page === 'contact') renderContact();
+                });
+            });
+
+            // footer dummy links (all functional, show alert)
+            document.getElementById('footerPrivacy')?.addEventListener('click', (e) => { e.preventDefault(); alert('📄 Dummy privacy page — no data collected.'); });
+            document.getElementById('footerTerms')?.addEventListener('click', (e) => { e.preventDefault(); alert('⚖️ Dummy terms of use — all calculations for demo.'); });
+            document.getElementById('footerSupport')?.addEventListener('click', (e) => { e.preventDefault(); alert('🛠️ Dummy support: email support@roi.local (not real).'); });
+            document.getElementById('footerDummy')?.addEventListener('click', (e) => { e.preventDefault(); alert('📬 Dummy email: demo@roi.local'); });
+
+            // start with HOME page (fully functional)
+            renderHome();
+        })();
+    </script>
+</body>
+</html>
